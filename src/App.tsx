@@ -1,6 +1,37 @@
-import { Mail, MapPin, Phone, Github, Linkedin, ExternalLink, Code2, Smartphone, Server, Database, Wrench } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Mail, MapPin, Phone, Github, Linkedin, ExternalLink, Code2, Smartphone, Server, Database, Wrench, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 function App() {
+  const [lightbox, setLightbox] = useState<{ images: string[]; index: number } | null>(null);
+  const [thumbnailOffset, setThumbnailOffset] = useState<Record<string, number>>({});
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const THUMBNAILS_VISIBLE = 2;
+
+  const openLightbox = (images: string[], index: number) => setLightbox({ images, index });
+  useEffect(() => {
+    if (lightbox) lightboxRef.current?.focus();
+  }, [lightbox]);
+  const closeLightbox = () => setLightbox(null);
+  const goPrev = () => lightbox && setLightbox({ ...lightbox, index: (lightbox.index - 1 + lightbox.images.length) % lightbox.images.length });
+  const goNext = () => lightbox && setLightbox({ ...lightbox, index: (lightbox.index + 1) % lightbox.images.length });
+
+  const thumbnailGoPrev = (projectKey: string, total: number) => {
+    const maxStart = Math.max(0, total - THUMBNAILS_VISIBLE);
+    if (maxStart === 0) return;
+    setThumbnailOffset((prev) => ({
+      ...prev,
+      [projectKey]: ((prev[projectKey] ?? 0) - 1 + maxStart + 1) % (maxStart + 1)
+    }));
+  };
+  const thumbnailGoNext = (projectKey: string, total: number) => {
+    const maxStart = Math.max(0, total - THUMBNAILS_VISIBLE);
+    if (maxStart === 0) return;
+    setThumbnailOffset((prev) => ({
+      ...prev,
+      [projectKey]: ((prev[projectKey] ?? 0) + 1) % (maxStart + 1)
+    }));
+  };
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     element?.scrollIntoView({ behavior: 'smooth' });
@@ -14,107 +45,114 @@ function App() {
     tools: ['Git & GitHub', 'Postman', 'Vercel', 'Netlify']
   };
 
-  const projects = [
-    {
-      name: 'Dentivista',
-      subtitle: 'Dental & Aesthetics Clinic Marketing Website',
-      live: 'https://dentivista.vercel.app/',
-      tech: 'React 18, TypeScript, Vite 5, Tailwind CSS 3, Lucide React',
-      description: [
-        'Single-page marketing website for a dental and aesthetics clinic',
-        'Brand message: "Your Health, Our Priority"',
-        'Clean, professional green-themed UI to build trust and encourage bookings',
-        'Highlights dental and aesthetic services'
-      ],
-      color: 'border-green-500'
-    },
-    {
-      name: 'SheDrive',
-      subtitle: 'Female Ride Sharing Platform',
-      live: 'https://shedrive.online/',
-      tech: 'React, TypeScript, Tailwind, Supabase, PostgreSQL',
-      description: [
-        'Built a full-stack ride-sharing platform focused on women\'s safety',
-        'Implemented authentication & role-based access',
-        'Integrated Supabase backend',
-        'Built responsive UI with Tailwind',
-        'Improved AI-generated code for scalability & maintainability'
-      ],
-      color: 'border-emerald-500'
-    },
-    {
-      name: 'Wholesale Business Promo Website',
-      subtitle: 'Marketing & Lead Generation Platform',
-      live: 'https://wholsaleweb-dmd8.vercel.app/',
-      tech: 'HTML5, CSS3, JavaScript, Responsive Design',
-      description: [
-        'Modern promotional website for a wholesale business to improve online visibility and generate qualified leads',
-        'Showcases services and highlights products',
-        'Frictionless contact experience to convert visitors'
-      ],
-      color: 'border-purple-500'
-    },
-    {
-      name: 'Tourism Marketplace Platform',
-      subtitle: '',
-      tech: 'ASP.NET Core, JavaScript, SQLite',
-      description: [
-        'Full-stack tourism marketplace connecting tourists with travel agencies',
-        'Booking & review system',
-        'Admin management panel',
-        'Structured relational database'
-      ],
-      color: 'border-blue-500'
-    },
-    {
-      name: 'Synergy Holistic',
-      subtitle: 'Mental Wellness App',
-      tech: 'Flutter, Firebase, Firestore',
-      description: [
-        'Role-based authentication',
-        'Wellness dashboard',
-        'Rich content & live sessions',
-        'Secure storage & QR scanning'
-      ],
-      color: 'border-cyan-500'
-    },
-    {
-      name: 'Employee Productivity App',
-      subtitle: '',
-      tech: 'Flutter, Firebase Auth, Firestore',
-      description: [
-        'Task management system',
-        'Real-time chat',
-        'Push notifications',
-        'Role-based routing'
-      ],
-      color: 'border-amber-500'
-    },
-    {
-      name: 'Health Tracker App',
-      subtitle: '',
-      tech: 'Flutter, Material 3',
-      description: [
-        'GDPR-compliant consent',
-        'Exercise & meal tracking',
-        'Encrypted local storage',
-        'Dashboard with charts'
-      ],
-      color: 'border-rose-500'
-    },
-    {
-      name: 'E-Commerce Platform',
-      subtitle: '',
-      live: 'https://eapp-eight.vercel.app/',
-      tech: 'HTML, CSS, JavaScript, MongoDB',
-      description: [
-        'Clean UI/UX',
-        'Checkout system',
-        'Responsive layout'
-      ],
-      color: 'border-orange-500'
-    }
-  ];
+  const projectsByCategory = {
+    'Web Apps / Web Sites': [
+      {
+        name: 'Dentivista',
+        subtitle: 'Dental & Aesthetics Clinic Marketing Website',
+        live: 'https://dentivista.vercel.app/',
+        tech: 'React 18, TypeScript, Vite 5, Tailwind CSS 3, Lucide React',
+        description: [
+          'Single-page marketing website for a dental and aesthetics clinic',
+          'Brand message: "Your Health, Our Priority"',
+          'Clean, professional green-themed UI to build trust and encourage bookings',
+          'Highlights dental and aesthetic services'
+        ],
+        color: 'border-green-500'
+      },
+      {
+        name: 'SheDrive',
+        subtitle: 'Female Ride Sharing Platform',
+        live: 'https://shedrive.online/',
+        tech: 'React, TypeScript, Tailwind, Supabase, PostgreSQL',
+        description: [
+          'Built a full-stack ride-sharing platform focused on women\'s safety',
+          'Implemented authentication & role-based access',
+          'Integrated Supabase backend',
+          'Built responsive UI with Tailwind',
+          'Improved AI-generated code for scalability & maintainability'
+        ],
+        color: 'border-emerald-500'
+      },
+      {
+        name: 'Wholesale Business Promo Website',
+        subtitle: 'Marketing & Lead Generation Platform',
+        live: 'https://wholsaleweb-dmd8.vercel.app/',
+        tech: 'HTML5, CSS3, JavaScript, Responsive Design',
+        description: [
+          'Modern promotional website for a wholesale business to improve online visibility and generate qualified leads',
+          'Showcases services and highlights products',
+          'Frictionless contact experience to convert visitors'
+        ],
+        color: 'border-purple-500'
+      },
+      {
+        name: 'Tourism Marketplace Platform',
+        subtitle: '',
+        tech: 'ASP.NET Core, JavaScript, SQLite',
+        description: [
+          'Full-stack tourism marketplace connecting tourists with travel agencies',
+          'Booking & review system',
+          'Admin management panel',
+          'Structured relational database'
+        ],
+        color: 'border-blue-500'
+      },
+      {
+        name: 'E-Commerce Platform',
+        subtitle: '',
+        live: 'https://eapp-eight.vercel.app/',
+        tech: 'HTML, CSS, JavaScript, MongoDB',
+        description: [
+          'Clean UI/UX',
+          'Checkout system',
+          'Responsive layout'
+        ],
+        color: 'border-orange-500'
+      }
+    ],
+    'Mobile Apps': [
+      {
+        name: 'Synergy Holistic',
+        subtitle: 'Mental Wellness App',
+        tech: 'Flutter, Firebase, Firestore',
+        description: [
+          'Role-based authentication',
+          'Wellness dashboard',
+          'Rich content & live sessions',
+          'Secure storage & QR scanning'
+        ],
+        color: 'border-cyan-500',
+        images: ['/synergy/synergy 1.png', '/synergy/synergy 2.png', '/synergy/synergy 3.jpg', '/synergy/synergy 4.jpg', '/synergy/synergy 5.png']
+      },
+      {
+        name: 'Employee Productivity App',
+        subtitle: '',
+        tech: 'Flutter, Firebase Auth, Firestore',
+        description: [
+          'Task management system',
+          'Real-time chat',
+          'Push notifications',
+          'Role-based routing'
+        ],
+        color: 'border-amber-500',
+        images: ['/employ prod/emplo prod 1.jpg', '/employ prod/employ prod 2.jpg', '/employ prod/employ prod 3.jpg', '/employ prod/employ prod 4.jpg', '/employ prod/employ prod 5.jpg']
+      },
+      {
+        name: 'Health Tracker App',
+        subtitle: '',
+        tech: 'Flutter, Material 3',
+        description: [
+          'GDPR-compliant consent',
+          'Exercise & meal tracking',
+          'Encrypted local storage',
+          'Dashboard with charts'
+        ],
+        color: 'border-rose-500',
+        images: ['/health tracker/health track 1.jpg', '/health tracker/health track 2.jpg', '/health tracker/health track 3.jpg', '/health tracker/health track 4.jpg', '/health tracker/health track 5.jpg', '/health tracker/health track 6.jpg', '/health tracker/health track 7.jpg', '/health tracker/health track 8.jpg']
+      }
+    ]
+  };
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -256,45 +294,102 @@ function App() {
 
         <section id="projects" className="space-y-8">
           <h2 className="text-4xl font-bold">Projects</h2>
-          <div className="space-y-6">
-            {projects.map((project, index) => (
+          {Object.entries(projectsByCategory).map(([category, projects]) => (
+            <div key={category} className="space-y-6">
+              <h3 className="text-2xl font-semibold text-gray-300 mb-4">{category}</h3>
+              {projects.map((project, projectIndex) => {
+                const projectKey = `${category}-${projectIndex}`;
+                return (
               <div
-                key={index}
-                className={`border-l-4 ${project.color} bg-gray-900/30 p-6 rounded-r-lg hover:bg-gray-900/50 transition-all duration-300`}
+                key={projectKey}
+                className={`border-l-4 ${project.color} bg-gray-900/30 p-6 rounded-r-lg hover:bg-gray-900/50 transition-all duration-300 flex flex-col md:flex-row gap-6`}
               >
-                <div className="flex items-start justify-between flex-wrap gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-2xl font-bold">
-                      {project.name}
-                      {project.subtitle && <span className="text-gray-400 font-normal"> – {project.subtitle}</span>}
-                    </h3>
-                    {project.live && (
-                      <a
-                        href={project.live}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-gray-400 hover:text-white flex items-center gap-1 mt-1"
-                      >
-                        Live: {project.live}
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    )}
-                    <p className="text-sm text-gray-500 mt-2">
-                      <span className="font-medium">Tech:</span> {project.tech}
-                    </p>
-                  </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-2xl font-bold">
+                    {project.name}
+                    {project.subtitle && <span className="text-gray-400 font-normal"> – {project.subtitle}</span>}
+                  </h3>
+                  {project.live && (
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-gray-400 hover:text-white flex items-center gap-1 mt-1"
+                    >
+                      Live: {project.live}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <p className="text-sm text-gray-500 mt-2">
+                    <span className="font-medium">Tech:</span> {project.tech}
+                  </p>
+                  <ul className="mt-4 space-y-2 text-gray-400">
+                    {project.description.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-gray-600 mt-1.5">•</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="mt-4 space-y-2 text-gray-400">
-                  {project.description.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-gray-600 mt-1.5">•</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                {project.images && project.images.length > 0 && (() => {
+                  const images = project.images;
+                  const total = images.length;
+                  const start = thumbnailOffset[projectKey] ?? 0;
+                  const visibleCount = Math.min(THUMBNAILS_VISIBLE, total);
+                  const slice = images.slice(start, start + visibleCount);
+                  const maxStart = Math.max(0, total - visibleCount);
+                  const canPrev = maxStart > 0;
+                  const canNext = maxStart > 0;
+                  return (
+                    <div className="flex shrink-0 items-center gap-2 w-full md:w-auto md:min-w-[200px]">
+                      {canPrev && (
+                        <button
+                          type="button"
+                          onClick={() => thumbnailGoPrev(projectKey, total)}
+                          className="shrink-0 p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/50 transition-colors"
+                          aria-label="Previous thumbnails"
+                        >
+                          <ChevronLeft className="w-6 h-6" />
+                        </button>
+                      )}
+                      <div className="flex flex-1 gap-2 min-w-0 justify-center">
+                        {slice.map((src, i) => {
+                          const imgIndex = start + i;
+                          return (
+                            <button
+                              key={imgIndex}
+                              type="button"
+                              onClick={() => openLightbox(project.images!, imgIndex)}
+                              className="focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:ring-offset-2 focus:ring-offset-gray-900 rounded-lg shrink-0 bg-gray-800"
+                            >
+                              <img
+                                src={encodeURI(src)}
+                                alt={`${project.name} screenshot ${imgIndex + 1}`}
+                                className="h-28 w-32 object-contain rounded-lg border border-gray-700 hover:border-cyan-500 transition-colors cursor-pointer"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {canNext && (
+                        <button
+                          type="button"
+                          onClick={() => thumbnailGoNext(projectKey, total)}
+                          className="shrink-0 p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700/50 transition-colors"
+                          aria-label="Next thumbnails"
+                        >
+                          <ChevronRight className="w-6 h-6" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          ))}
         </section>
 
         <section id="contact" className="space-y-8 pb-16">
@@ -312,6 +407,57 @@ function App() {
           </div>
         </section>
       </div>
+
+      {lightbox && (
+        <div
+          ref={lightboxRef}
+          tabIndex={0}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 outline-none"
+          onClick={closeLightbox}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') goPrev();
+            if (e.key === 'ArrowRight') goNext();
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image slideshow"
+        >
+          <button
+            type="button"
+            onClick={closeLightbox}
+            className="absolute top-4 right-4 p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors z-10"
+            aria-label="Close"
+          >
+            <X className="w-8 h-8" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); goPrev(); }}
+            className="absolute left-4 top-1/2 -translate-y-1/2 p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors z-10"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-10 h-10" />
+          </button>
+          <img
+            src={encodeURI(lightbox.images[lightbox.index])}
+            alt={`Slide ${lightbox.index + 1} of ${lightbox.images.length}`}
+            className="max-h-[90vh] max-w-[90vw] w-auto h-auto object-contain rounded"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); goNext(); }}
+            className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-white/80 hover:text-white rounded-full hover:bg-white/10 transition-colors z-10"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-10 h-10" />
+          </button>
+          <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/70 text-sm">
+            {lightbox.index + 1} / {lightbox.images.length}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
