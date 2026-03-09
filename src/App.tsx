@@ -37,6 +37,16 @@ function App() {
     element?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  interface Project {
+    name: string;
+    subtitle: string;
+    live?: string;
+    tech: string;
+    description: string[];
+    color: string;
+    images?: string[];
+  }
+
   const skills = {
     frontend: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'Tailwind CSS'],
     mobile: ['Flutter', 'React Native'],
@@ -45,7 +55,7 @@ function App() {
     tools: ['Git & GitHub', 'Postman', 'Vercel', 'Netlify']
   };
 
-  const projectsByCategory = {
+  const projectsByCategory: Record<string, Project[]> = {
     'Web Apps / Web Sites': [
       {
         name: 'Dentivista',
@@ -123,7 +133,7 @@ function App() {
           'Secure storage & QR scanning'
         ],
         color: 'border-cyan-500',
-        images: ['/synergy/synergy 1.png', '/synergy/synergy 2.png', '/synergy/synergy 3.jpg', '/synergy/synergy 4.jpg', '/synergy/synergy 5.png']
+        images: ['/synergy/synergy 1.jpeg', '/synergy/synergy 2.jpeg', '/synergy/synergy 3.jpeg', '/synergy/synergy 4.jpeg', '/synergy/synergy 5.jpeg', '/synergy/synergy 6.jpeg', '/synergy/synergy 7.jpeg', '/synergy/synergy 8.jpeg']
       },
       {
         name: 'Employee Productivity App',
@@ -354,7 +364,7 @@ function App() {
                         </button>
                       )}
                       <div className="flex flex-1 gap-2 min-w-0 justify-center">
-                        {slice.map((src, i) => {
+                        {slice.map((src: string, i: number) => {
                           const imgIndex = start + i;
                           return (
                             <button
